@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn German Online · Frau Heba</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f6f1e7;color:#222;
+       min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:30px 24px;max-width:420px}
+  h1{color:#e8502a;font-family:Georgia,serif;font-size:26px;margin:0 0 4px}
+  p{margin:6px 0;font-size:17px;line-height:1.5}
+  .sp{width:44px;height:44px;margin:22px auto;border:5px solid #f0d27a;border-top-color:#e8502a;border-radius:50%;animation:r 1s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .ar{direction:rtl;font-family:Tahoma,Arial,sans-serif}
+  button{margin-top:16px;padding:12px 26px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:#e8502a;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <h1>Learn German Online</h1>
+  <p>Frau Heba</p>
+  <div class="sp"></div>
+  <p>Der Test wird geladen …</p>
+  <p class="ar">جاري تحميل الاختبار …</p>
+</div>
+<script>
+(function(){
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyA6Tn3IxhjA9Mf2wcAnyqAMWHJVGHpSjhvczuuRQJp8-E4as60daAe48mrzzTId2Xe/exec';
+  var t = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9_\-]/g, '');
+  var box = document.getElementById('box');
+  function fail(msg){
+    box.innerHTML = '<h1>Learn German Online</h1><p>Frau Heba</p><p style="margin-top:20px">' + msg + '</p>'
+      + '<p class="ar">حصلت مشكلة في التحميل. تأكد من الإنترنت واضغط «Nochmal».</p>'
+      + '<button onclick="location.reload()">Nochmal ↻</button>';
+  }
+  if (!t){ box.innerHTML = '<h1>Learn German Online</h1><p>Frau Heba</p><p style="margin-top:20px">Bitte öffnen Sie den Link, den Frau Heba Ihnen geschickt hat.</p><p class="ar">من فضلك افتح الرابط اللي بعتته لك فراو هبة.</p>'; return; }
+  function load(n){
+    fetch(EXEC + '?t=' + encodeURIComponent(t) + '&raw=1', {credentials: 'omit', redirect: 'follow', cache: 'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function(html){
+        if (html.indexOf('nicht gefunden') > -1 && html.length < 500) { fail('Dieser Test wurde nicht gefunden.'); return; }
+        if (html.indexOf('<html') < 0) throw new Error('kein Test');
+        document.open(); document.write(html); document.close();
+      })
+      .catch(function(){ if (n < 2) setTimeout(function(){ load(n + 1); }, 1500); else fail('Der Test konnte nicht geladen werden.'); });
+  }
+  load(0);
+})();
+</script>
+</body>
+</html>

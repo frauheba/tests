@@ -14,6 +14,9 @@
   @keyframes r{to{transform:rotate(360deg)}}
   .ar{direction:rtl;font-family:Tahoma,Arial,sans-serif}
   button{margin-top:16px;padding:12px 26px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:#e8502a;color:#fff;cursor:pointer}
+  input{display:block;width:100%;box-sizing:border-box;margin:14px 0 4px;padding:14px;font-size:22px;text-align:center;letter-spacing:2px;text-transform:uppercase;border:2px solid #ccc;border-radius:12px}
+  .err{color:#c0392b;font-weight:700}
+  .small{font-size:14px;color:#777}
 </style>
 </head>
 <body>
@@ -35,10 +38,34 @@
       + '<button onclick="location.reload()">Nochmal ↻</button>';
   }
   if (!t){ box.innerHTML = '<h1>Learn German Online</h1><p>Frau Heba</p><p style="margin-top:20px">Bitte öffnen Sie den Link, den Frau Heba Ihnen geschickt hat.</p><p class="ar">من فضلك افتح الرابط اللي بعتته لك فراو هبة.</p>'; return; }
+  var KEY = 'fh_access_code';
+  function getCode(){ try { return localStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
+  function setCode(c){ try { if (c) localStorage.setItem(KEY, c); else localStorage.removeItem(KEY); } catch(e){} }
+  var MSG = {
+    need: ['Bitte geben Sie Ihren persönlichen Zugangscode ein. Sie bekommen ihn von Frau Heba.', 'من فضلك اكتب كود الدخول الخاص بيك. فراو هبة بتبعتلك الكود.'],
+    wrong: ['Dieser Code ist nicht richtig. Bitte prüfen Sie ihn noch einmal.', 'الكود ده مش صحيح. راجع الكود تاني.'],
+    off: ['Ihr Zugang ist beendet. Bitte kontaktieren Sie Frau Heba.', 'اشتراكك انتهى. من فضلك كلّم فراو هبة.'],
+    nocourse: ['Ihr Code gilt nicht für diesen Kurs. Bitte kontaktieren Sie Frau Heba.', 'الكود بتاعك مش مفتوح للكورس ده. من فضلك كلّم فراو هبة.']
+  };
+  function askCode(kind){
+    var m = MSG[kind] || MSG.need, old = getCode();
+    box.innerHTML = '<h1>Learn German Online</h1><p>Frau Heba</p><p style="font-size:34px;margin:14px 0 0">🔑</p>'
+      + '<p' + (kind === 'need' ? '' : ' class="err"') + '>' + m[0] + '</p><p class="ar' + (kind === 'need' ? '' : ' err') + '">' + m[1] + '</p>'
+      + (kind === 'off' || kind === 'nocourse' ? '<p class="small" style="margin-top:16px">Anderer Code? · كود تاني؟</p>' : '')
+      + '<input id="code" autocomplete="off" autocapitalize="characters" placeholder="FH-XXXXXX" value="' + (kind === 'wrong' ? '' : old.replace(/[^A-Za-z0-9\-]/g, '')) + '">'
+      + '<button id="ok">Weiter ▶ · دخول</button>'
+      + '<p class="small" style="margin-top:14px">Den Code geben Sie nur einmal auf diesem Handy ein.<br><span class="ar">هتكتب الكود مرة واحدة بس على الموبايل ده.</span></p>';
+    var inp = document.getElementById('code');
+    function go(){ var c = inp.value.trim().toUpperCase(); if (!c) { inp.focus(); return; } setCode(c); box.innerHTML = '<h1>Learn German Online</h1><p>Frau Heba</p><div class="sp"></div><p>Bitte warten …</p><p class="ar">لحظة من فضلك …</p>'; load(0); }
+    document.getElementById('ok').onclick = go;
+    inp.onkeydown = function(e){ if (e.key === 'Enter') go(); };
+  }
   function load(n){
-    fetch(EXEC + '?t=' + encodeURIComponent(t) + '&raw=1', {credentials: 'omit', redirect: 'follow', cache: 'no-store'})
+    var code = getCode();
+    fetch(EXEC + '?t=' + encodeURIComponent(t) + '&raw=1' + (code ? '&code=' + encodeURIComponent(code) : ''), {credentials: 'omit', redirect: 'follow', cache: 'no-store'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function(html){
+        var ai = html.indexOf('FH_ACCESS:'); if (ai > -1 && html.length < 200) { askCode(html.slice(ai + 10).trim()); return; }
         if (html.indexOf('nicht gefunden') > -1 && html.length < 500) { fail('Dieser Test wurde nicht gefunden.'); return; }
         if (html.indexOf('<html') < 0) throw new Error('kein Test');
         document.open(); document.write(html); document.close();

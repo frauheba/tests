@@ -41,6 +41,9 @@
   var KEY = 'fh_access_code';
   function getCode(){ try { return localStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
   function setCode(c){ try { if (c) localStorage.setItem(KEY, c); else localStorage.removeItem(KEY); } catch(e){} }
+  // Lehrer-Link aus dem Artifact: ?t=…&k=CODE → Code merken, k aus der Adresse entfernen
+  var K = (new URLSearchParams(location.search).get('k') || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '');
+  if (K) { setCode(K); try { history.replaceState(null, '', location.pathname + '?t=' + t); } catch(e){} }
   var MSG = {
     need: ['Bitte geben Sie Ihren persönlichen Zugangscode ein. Sie bekommen ihn von Frau Heba.', 'من فضلك اكتب كود الدخول الخاص بيك. فراو هبة بتبعتلك الكود.'],
     wrong: ['Dieser Code ist nicht richtig. Bitte prüfen Sie ihn noch einmal.', 'الكود ده مش صحيح. راجع الكود تاني.'],

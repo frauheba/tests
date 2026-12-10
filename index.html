@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn German Online · Frau Heba</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#313131">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frau Heba">
 <style>
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f6f1e7;color:#222;
        min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -29,6 +36,11 @@
 </div>
 <script>
 (function(){
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); } catch(e){}
+  // App (Handy-Symbol): Kopf-Angaben auch in die geladene Seite übernehmen
+  var APPHEAD = '<link rel="manifest" href="https://frauheba.github.io/tests/manifest.webmanifest"><meta name="theme-color" content="#313131">'
+    + '<link rel="icon" type="image/png" sizes="192x192" href="https://frauheba.github.io/tests/icon-192.png"><link rel="apple-touch-icon" href="https://frauheba.github.io/tests/icon-180.png">'
+    + '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Frau Heba">';
   var EXEC = 'https://script.google.com/macros/s/AKfycbyA6Tn3IxhjA9Mf2wcAnyqAMWHJVGHpSjhvczuuRQJp8-E4as60daAe48mrzzTId2Xe/exec';
   var t = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9_\-]/g, '');
   var box = document.getElementById('box');
@@ -71,6 +83,8 @@
         var ai = html.indexOf('FH_ACCESS:'); if (ai > -1 && html.length < 200) { askCode(html.slice(ai + 10).trim()); return; }
         if (html.indexOf('nicht gefunden') > -1 && html.length < 500) { fail('Dieser Test wurde nicht gefunden.'); return; }
         if (html.indexOf('<html') < 0) throw new Error('kein Test');
+        var hm = html.match(/<head(\s[^>]*)?>/i);
+        html = hm ? html.replace(hm[0], hm[0] + APPHEAD) : APPHEAD + html;
         document.open(); document.write(html); document.close();
       })
       .catch(function(){ if (n < 2) setTimeout(function(){ load(n + 1); }, 1500); else fail('Der Test konnte nicht geladen werden.'); });

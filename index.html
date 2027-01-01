@@ -111,7 +111,7 @@
       { k: 'Deutsch im Beruf', an: 1, lv: 'B1 B2', n: 'Deutsch im Beruf', d: 'Vom Interview bis zum Smalltalk.', a: 'من الإنترفيو لحد كلام الزملا.' },
       { k: 'Deutsch für Medizin {L}', an: 1, lv: 'A1 A2 B1 B2', n: 'Deutsch für Medizin {L}', d: 'Für Ärzte, Zahnärzte und Apotheker.', a: 'للدكاترة ودكاترة الأسنان والصيادلة.' },
       { k: 'C1 Kurs', an: 1, lv: 'B2', n: 'C1 Kurs', d: 'Ihr nächster Schritt nach B2.', a: 'خطوتك الجاية بعد B2.' },
-      { k: 'Lesekurs', an: 0, lv: 'A1 A2 B1', n: 'Lesekurs', d: 'Deutsch lernen mit Geschichten.', a: 'اتعلم ألماني بالقصص.' }
+      { k: 'Lesekurs {L}', an: 1, lv: 'A1 A2 B1', n: 'Lesekurs {L}', d: 'Deutsch lernen mit Geschichten.', a: 'اتعلم ألماني بالقصص.' }
     ];
     var TI = [
       ['Lernen Sie Nomen immer mit Artikel.', 'احفظ الاسم دايمًا مع الأداة.'],
@@ -139,7 +139,7 @@
       else if (/^(GW|TB1)_/.test(t)) L = 'B1'; else if (/^TB2_/.test(t)) L = 'B2'; else if (/^BR_/.test(t)) L = 'A2';
       else cs.forEach(function(c){ if (LV.indexOf(c.lv) > LV.indexOf(L)) L = c.lv; });
       var TY = { 'Schnelle Wiederholung': 'SW', 'Wortschatz & Grammatik': 'WG' };
-      var hier = /^BW_/.test(t) ? 'SW' : /^WG_/.test(t) ? 'WG' : /Goethe|_Extra_/.test(t) ? 'GO' : /^GW_/.test(t) ? 'GW' : /^BR_/.test(t) ? 'BR' : /^TB1_/.test(t) ? 'telc B1' : /^TB2_/.test(t) ? 'telc B2' : /^AUS_/.test(t) ? 'Aussprache' : /^JOB_/.test(t) ? 'Deutsch im Beruf' : /^HOE_/.test(t) ? 'Hörtraining' : /^MED_/.test(t) ? 'Deutsch für Medizin {L}' : '';
+      var hier = /^BW_/.test(t) ? 'SW' : /^WG_/.test(t) ? 'WG' : /Goethe|_Extra_/.test(t) ? 'GO' : /^GW_/.test(t) ? 'GW' : /^BR_/.test(t) ? 'BR' : /^TB1_/.test(t) ? 'telc B1' : /^TB2_/.test(t) ? 'telc B2' : /^AUS_/.test(t) ? 'Aussprache' : /^JOB_/.test(t) ? 'Deutsch im Beruf' : /^HOE_/.test(t) ? 'Hörtraining' : /^MED_/.test(t) ? 'Deutsch für Medizin {L}' : /^L[KL]_/.test(t) ? 'Lesekurs {L}' : '';
       var x = L ? KU.filter(function(q){
         if (!q.an || q.lv.split(' ').indexOf(L) < 0 || q.k === hier) return false;
         var k = q.k.replace('{L}', L);

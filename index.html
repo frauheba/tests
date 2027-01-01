@@ -24,6 +24,12 @@
   input{display:block;width:100%;box-sizing:border-box;margin:14px 0 4px;padding:14px;font-size:22px;text-align:center;letter-spacing:2px;text-transform:uppercase;border:2px solid #ccc;border-radius:12px}
   .err{color:#c0392b;font-weight:700}
   .small{font-size:14px;color:#777}
+  .hin{margin:26px auto 0;padding:16px 18px;max-width:340px;min-height:104px;box-sizing:border-box;background:#fff;border:1px solid #ecdcc2;border-radius:16px;text-align:center}
+  .hin small{display:inline-block;background:#c23d1a;color:#fff;font-size:14px;font-weight:700;line-height:1.35;border-radius:12px;padding:5px 18px;margin-bottom:10px}
+  .hin small i{display:block;font-style:normal;font-weight:600;font-family:Tahoma,Arial,sans-serif}
+  .hin b{display:block;color:#c23d1a;font-size:18px;line-height:1.3;margin-bottom:4px}
+  .hin span{display:block;font-size:16px;line-height:1.45}
+  .hin .ar{color:#5f574c;font-size:15px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -89,6 +95,66 @@
       })
       .catch(function(){ if (n < 2) setTimeout(function(){ load(n + 1); }, 1500); else fail('Die Seite konnte nicht geladen werden.'); });
   }
+  // 01.01.2027: ein kurzer Satz beim Laden. Höchstens 2 Kurse am Tag (1. und 6. Seite), auf der 3., 9., 12. … Seite ein Lerntipp, sonst nichts. Nie ein Kurs, den der TN schon hat. Vor Tests nur „Viel Erfolg!“.
+  // Neue Kurse: erst freigeben (an: 1), wenn sie online und geprüft sind.
+  function hinweis(){
+    var KU = [
+      { k: 'GO', an: 1, lv: 'A1 A2 B1 B2', n: 'Goethe-Vorbereitung {L}', d: 'Viele Tests wie in der Prüfung.', a: 'اختبارات كتير زي امتحان جوته.' },
+      { k: 'WG', an: 1, lv: 'A1 A2 B1 B2', n: 'Wortschatz & Grammatik {L}', d: 'Nur Wörter und Grammatik, dafür intensiv.', a: 'كلمات وقواعد بس، وبتركيز.' },
+      { k: 'SW', an: 1, lv: 'A1 A2 B1', n: 'Schnelle Wiederholung {L}', d: 'Das ganze Niveau, schnell wiederholt.', a: 'مراجعة المستوى كله بسرعة.' },
+      { k: 'BR', an: 1, lv: 'A2', n: 'Brückenkurs A1–A2', d: 'Gut vorbereitet in B1 starten.', a: 'تبدأ B1 وأنت جاهز.' },
+      { k: 'GW', an: 1, lv: 'B1', n: 'Große Wiederholung A1–B1', d: 'Fit für B2!', a: 'استعداد كامل لـ B2.' },
+      { k: 'Hörtraining', an: 1, lv: 'A2 B1', n: 'Hörtraining', d: 'Verstehen Sie Deutsch auch am Bahnhof?', a: 'تفهم الألماني حتى في المحطة؟' },
+      { k: 'Aussprache', an: 1, lv: 'A1 A2 B1 B2', n: 'Aussprache', d: 'Kirche oder Kirsche? Üben Sie den Unterschied.', a: 'Kirche ولا Kirsche؟ اتدرب على الفرق.' },
+      { k: 'telc B1', an: 1, lv: 'B1', n: 'telc B1', d: '10 Tests im Format der telc-Prüfung.', a: '10 اختبارات بنظام امتحان telc.' },
+      { k: 'telc B2', an: 1, lv: 'B2', n: 'telc B2', d: 'Üben Sie im Format der telc-Prüfung.', a: 'اتدرب بنظام امتحان telc.' },
+      { k: 'Deutsch im Beruf', an: 1, lv: 'B1 B2', n: 'Deutsch im Beruf', d: 'Vom Interview bis zum Smalltalk.', a: 'من الإنترفيو لحد كلام الزملا.' },
+      { k: 'Deutsch für Medizin {L}', an: 1, lv: 'A1 A2 B1 B2', n: 'Deutsch für Medizin {L}', d: 'Für Ärzte, Zahnärzte und Apotheker.', a: 'للدكاترة ودكاترة الأسنان والصيادلة.' },
+      { k: 'C1 Kurs', an: 1, lv: 'B2', n: 'C1 Kurs', d: 'Ihr nächster Schritt nach B2.', a: 'خطوتك الجاية بعد B2.' },
+      { k: 'Lesekurs', an: 0, lv: 'A1 A2 B1', n: 'Lesekurs', d: 'Deutsch lernen mit Geschichten.', a: 'اتعلم ألماني بالقصص.' }
+    ];
+    var TI = [
+      ['Lernen Sie Nomen immer mit Artikel.', 'احفظ الاسم دايمًا مع الأداة.'],
+      ['Sprechen Sie neue Wörter laut.', 'انطق الكلمات الجديدة بصوت عالي.'],
+      ['Jeden Tag 15 Minuten sind besser als einmal 2 Stunden.', '15 دقيقة كل يوم أحسن من ساعتين مرة واحدة.'],
+      ['Hören Sie einen Text zweimal: zuerst das Thema, dann die Details.', 'اسمع النص مرتين: الأول الموضوع، وبعدين التفاصيل.'],
+      ['Fehler sind gut. So lernen Sie.', 'الغلط مفيد. كده بنتعلم.']
+    ];
+    function st(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+    if (!t || !getCode()) return;
+    var de = '', ar = '', ti = '', la = '';
+    if (/test|quiz|final|mid(_|$)|zwischen/i.test(t)) { ti = 'Viel Erfolg!'; de = 'Lesen Sie jede Aufgabe in Ruhe.'; ar = 'اقرا كل سؤال بهدوء. بالتوفيق!'; }
+    else {
+      var D = new Date(), tag = D.getFullYear() + '-' + (D.getMonth() + 1) + '-' + D.getDate(), M = null;
+      try { M = JSON.parse(st('fh_hin')); } catch(e){}
+      if (!M || typeof M !== 'object') M = { k: 0, p: 0 };
+      if (M.d !== tag) { M.d = tag; M.n = 0; }
+      M.n++; var kurs = M.n === 1 || M.n === 6, tipp = !kurs && M.n % 3 === 0;
+      var merk = function(){ try { localStorage.setItem('fh_hin', JSON.stringify(M)); } catch(e){} };
+      if (!kurs && !tipp) { merk(); return; }
+      var d = null; try { d = JSON.parse(st('fh_fort_' + getCode().toUpperCase().replace(/[^A-Z0-9]/g, '')) || 'null'); } catch(e){}
+      var cs = d && !d.teacher ? d.courses || [] : [], LV = ['A1', 'A2', 'B1', 'B2'], L = '';
+      // Niveau: zuerst die offene Seite, dann der höchste Kurs
+      var m = t.match(/(?:^|[_-])(A1|A2|B1|B2)(?=[-_]|$)/); if (m) L = m[1];
+      else if (/^(GW|TB1)_/.test(t)) L = 'B1'; else if (/^TB2_/.test(t)) L = 'B2'; else if (/^BR_/.test(t)) L = 'A2';
+      else cs.forEach(function(c){ if (LV.indexOf(c.lv) > LV.indexOf(L)) L = c.lv; });
+      var TY = { 'Schnelle Wiederholung': 'SW', 'Wortschatz & Grammatik': 'WG' };
+      var hier = /^BW_/.test(t) ? 'SW' : /^WG_/.test(t) ? 'WG' : /Goethe|_Extra_/.test(t) ? 'GO' : /^GW_/.test(t) ? 'GW' : /^BR_/.test(t) ? 'BR' : /^TB1_/.test(t) ? 'telc B1' : /^TB2_/.test(t) ? 'telc B2' : /^AUS_/.test(t) ? 'Aussprache' : /^JOB_/.test(t) ? 'Deutsch im Beruf' : /^HOE_/.test(t) ? 'Hörtraining' : /^MED_/.test(t) ? 'Deutsch für Medizin {L}' : '';
+      var x = L ? KU.filter(function(q){
+        if (!q.an || q.lv.split(' ').indexOf(L) < 0 || q.k === hier) return false;
+        var k = q.k.replace('{L}', L);
+        return !cs.some(function(c){ return (TY[c.type] || c.type) === k && (!/^(GO|WG|SW)$/.test(k) || c.lv === L); });
+      }) : [];
+      if (tipp || !x.length) { var p = TI[M.p++ % TI.length]; ti = 'Lerntipp'; de = p[0]; ar = p[1]; }
+      else { var q = x[M.k++ % x.length]; ti = q.n.replace('{L}', L); de = q.d; ar = q.a; la = 'Ein passender Kurs für Sie<i dir="rtl" lang="ar">كورس مناسب لك</i>'; }
+      merk();
+    }
+    var b = document.createElement('div'); b.className = 'hin';
+    b.innerHTML = (la ? '<small>' + la + '</small>' : '') + '<b></b><span></span><span class="ar" lang="ar"></span>';
+    var e = b.querySelectorAll('b,span'); e[0].textContent = ti; e[1].textContent = de; e[2].textContent = ar;
+    box.appendChild(b);
+  }
+  try { hinweis(); } catch(e){}
   load(0);
   // dauert es länger: beruhigender Hinweis
   setTimeout(function(){
